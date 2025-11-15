@@ -330,12 +330,17 @@ async def get_product(product_id: str):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
+    if '_id' in product:
+        del product['_id']
     return product
 
 @api_router.get("/categories")
 async def get_categories():
     """Get all categories"""
     categories = await db.categories.find().to_list(100)
+    for category in categories:
+        if '_id' in category:
+            del category['_id']
     return categories
 
 
