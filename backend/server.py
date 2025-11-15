@@ -469,6 +469,9 @@ async def create_order(
 async def get_orders(current_user: User = Depends(get_current_user)):
     """Get user's orders"""
     orders = await db.orders.find({"user_id": current_user.id}).sort("created_at", -1).to_list(100)
+    for order in orders:
+        if '_id' in order:
+            del order['_id']
     return orders
 
 @api_router.get("/orders/{order_id}")
@@ -480,6 +483,8 @@ async def get_order(
     order = await db.orders.find_one({"id": order_id, "user_id": current_user.id})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+    if '_id' in order:
+        del order['_id']
     return order
 
 
