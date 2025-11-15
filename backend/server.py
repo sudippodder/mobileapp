@@ -388,6 +388,9 @@ async def add_to_cart(
 async def get_cart(current_user: User = Depends(get_current_user)):
     """Get user's cart"""
     cart_items = await db.cart.find({"user_id": current_user.id}).to_list(100)
+    for item in cart_items:
+        if '_id' in item:
+            del item['_id']
     total = sum(item["product_price"] * item["quantity"] for item in cart_items)
     
     return {
