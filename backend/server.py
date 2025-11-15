@@ -311,6 +311,11 @@ async def get_products(
     products = await db.products.find(query).skip(skip).limit(per_page).to_list(per_page)
     total = await db.products.count_documents(query)
     
+    # Remove MongoDB _id field
+    for product in products:
+        if '_id' in product:
+            del product['_id']
+    
     return {
         "products": products,
         "total": total,
